@@ -7,7 +7,7 @@ const port = 5000;
 app.use(express.json());
 
 // Clear connection URI string specifying the database ('summer_dev') and auth source
-const dbURI = "mongodb://localhost:56332/summer_dev?directConnection=true";
+const dbURI = "mongodb://localhost:59101/summer_dev?directConnection=true";
 
 // Connect using Mongoose's built-in promise handler
 mongoose.connect(dbURI)
