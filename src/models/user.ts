@@ -3,7 +3,7 @@ import { Schema, model, Document } from 'mongoose';
 export interface IUser extends Document {
     name: string;
     role?: string;
-    birthdayDate:Date;
+    birthDate:Date;
 }
 
 const userSchema = new Schema<IUser>({
@@ -16,7 +16,7 @@ const userSchema = new Schema<IUser>({
         type: String,
         default: 'Developer'
     },
-    birthdayDate : {
+    birthDate : {
         type:Date,
         required : true,
     }
