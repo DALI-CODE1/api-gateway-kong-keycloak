@@ -61,7 +61,7 @@ app.post('/api/users', async (req: Request<{}, {}, IUser>, res: Response) => {
         const newUser = new User(req.body); 
         const savedUser = await newUser.save();
         
-        res.status(201).json({ message: "User created successfully!", id: savedUser._id , name : savedUser.name , role : savedUser.role});
+        res.status(201).json({ message: "User created successfully!", id: savedUser._id , name : savedUser.name , role : savedUser.role , birthday : savedUser.birthdayDate});
     } catch (err: any) {
         res.status(500).json({ error: err.message });
     }
