@@ -2,11 +2,18 @@ import express, { Application, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { User, IUser } from './models/user.js';
 import { calculateAge } from './utils/age.js';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
 
 const app: Application = express();
 const port: number = 5000;
 
 app.use(express.json());
+
+
+
+const JWT_SECRET = 'my_secret_key_123';
+
 
 // Standard Local Atlas Docker Connection String
 const dbURI: string = "mongodb://localhost:27017/myDatabase?directConnection=true";
@@ -57,17 +64,38 @@ app.get('/api/users/search', async (req: Request, res: Response) => {
 
 
 // CREATE (POST): Add a new user
-app.post('/api/users', async (req: Request<{}, {}, IUser>, res: Response) => {
-    try {
-        const newUser = new User(req.body); 
-        const savedUser = await newUser.save();
-        
-        res.status(201).json({ message: "User created successfully!", id: savedUser._id , name : savedUser.name , role : savedUser.role , birthday : savedUser.birthDate});
-    } catch (err: any) {
-        res.status(500).json({ error: err.message });
-    }
-});
+app.post('/api/users', async (req: Request, res: Response) => {
+  try {
+    const { name, role, password, birthDate , email} = req.body;
 
+    if (!(password&&email)) {
+      return res.status(400).json({ error: "Email and password are required" });
+    }
+
+    const saltRounds = 10;
+    const hashedPassword = await bcrypt.hash(password, saltRounds);
+
+    const newUser = new User({
+      name,
+      role,
+      email,
+      password: hashedPassword,
+      birthDate
+    });
+
+    const savedUser = await newUser.save();
+    
+    const userResponse = savedUser.toObject();
+    delete userResponse.password;
+
+    res.status(201).json(userResponse);
+  } catch (err: any) {
+    if (err.code === 11000) {
+      return res.status(409).json({ error: "Email is already registered" });
+    }
+    res.status(500).json({ error: err.message });
+  }
+});
 
 // READ ALL (GET): Fetch all users
 app.get('/api/users', async (req: Request, res: Response) => {
@@ -151,6 +179,54 @@ app.get('/api/users/:id/age', async (req: Request, res: Response) => {
 });
 
 
+// --- BASIC AUTH LOGIN ROUTE ---
+app.post('/api/login/basic', async (req: Request, res: Response) => {
+  try {
+    const authHeader = req.headers.authorization;
+
+    if (!authHeader || !authHeader.startsWith('Basic ')) {
+      return res.status(401).json({ error: 'Missing Basic Authorization header' });
+    }
+
+    // Decode credentials (email:password)
+    const base64Credentials = authHeader.split(' ')[1];
+    const decoded = Buffer.from(base64Credentials, 'base64').toString('utf-8');
+    const [email, plainPassword] = decoded.split(':');
+
+    if (!email || !plainPassword) {
+      return res.status(400).json({ error: 'Expected Basic Auth format: email:password' });
+    }
+
+    // Find the user strictly by their UNIQUE email
+    const user = await User.findOne({ email: email.toLowerCase() });
+
+    if (!user || !user.password) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    const isPasswordValid = await bcrypt.compare(plainPassword, user.password);
+
+    if (!isPasswordValid) {
+      return res.status(401).json({ error: 'Invalid email or password' });
+    }
+
+    // Issue Access Token
+    const accessToken = jwt.sign(
+      { userId: user._id, email: user.email, role: user.role },
+      JWT_SECRET,
+      { expiresIn: '1h' }
+    );
+
+    return res.status(200).json({
+      message: 'Login successful',
+      token_type: 'Bearer',
+      access_token: accessToken
+    });
+
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
 
 
 
