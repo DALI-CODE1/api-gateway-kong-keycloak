@@ -1,18 +1,19 @@
-  {
-    "name": "student-autocomplete",
-    "database": "summer_dev",
-    "collectionName": "students",
-    "analyzer": "lucene.standard",
-    "searchAnalyzer": "lucene.standard",
-    "mappings": {
-      "dynamic": false,
-      "fields": {
-        "name": {
+{
+  "name": "user-autocomplete",
+  "searchAnalyzer": "lucene.standard",
+  "analyzer": "lucene.standard",
+  "mappings": {
+    "dynamic": false,
+    "fields": {
+      "name": [
+        {
           "type": "autocomplete",
-          "tokenization": "edgeGram",
+          "tokenizer": "edgeGram",
           "minGrams": 2,
-          "maxGrams": 15
+          "maxGrams": 15,
+          "foldDiacritics": true
         }
-      }
+      ]
     }
   }
+}
