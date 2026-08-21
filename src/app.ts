@@ -212,7 +212,7 @@ app.post('/api/login/basic', async (req: Request, res: Response) => {
 
     // Issue Access Token
     const accessToken = jwt.sign(
-      { userId: user._id, email: user.email, role: user.role },
+      { userId: user._id, email: user.email, role: user.role }, //claims
       JWT_SECRET,
       { expiresIn: '1h' }
     );
