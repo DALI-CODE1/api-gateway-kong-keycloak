@@ -1,7 +1,7 @@
 import { Schema, model, Document } from "mongoose";
 import mongoose from "mongoose";
 
-export interface apiKey extends Document {
+export interface IApikey extends Document {
   key: string;
   name: string;
   user: mongoose.Types.ObjectId;
@@ -9,7 +9,7 @@ export interface apiKey extends Document {
   createdAt: Date;
 }
 
-const apiKeySchema = new Schema<apiKey>({
+const apiKeySchema = new Schema<IApikey>({
   key: {
     type: String,
     required: true,
@@ -35,4 +35,4 @@ const apiKeySchema = new Schema<apiKey>({
   },
 });
 
-export const apiKey = model<apiKey>("apiKey", apiKeySchema);
+export const apiKey = model<IApikey>("apiKey", apiKeySchema);
