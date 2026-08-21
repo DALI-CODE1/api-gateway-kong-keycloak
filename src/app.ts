@@ -229,7 +229,41 @@ app.post('/api/login/basic', async (req: Request, res: Response) => {
 });
 
 
+// Generate a new API Key
+app.post('/api/keys', async (req: Request, res: Response) => {
+  try {
+    const { userId, name } = req.body;
 
+    if (!userId || !name) {
+      return res.status(400).json({ error: 'userId and key name are required' });
+    }
+
+    const userExists = await User.findById(userId);
+    if (!userExists) {
+      return res.status(404).json({ error: 'User not found' });
+    }
+
+    const rawKey = `ak_live_${crypto.randomBytes(32).toString('hex')}`;
+
+    const newApiKey = new ApiKey({
+      key: rawKey,
+      name,
+      user: userId
+    });
+
+    const savedKey = await newApiKey.save();
+
+    return res.status(201).json({
+      message: 'API Key generated successfully',
+      apiKey: savedKey.key,
+      name: savedKey.name,
+      createdAt: savedKey.createdAt
+    });
+
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+});
 
 
 
