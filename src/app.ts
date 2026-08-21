@@ -4,6 +4,8 @@ import { User, IUser } from './models/user.js';
 import { calculateAge } from './utils/age.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
+import crypto from 'crypto';
+import { ApiKey , IApikey } from './models/apiKey.js';
 
 const app: Application = express();
 const port: number = 5000;
@@ -225,6 +227,9 @@ app.post('/api/login/basic', async (req: Request, res: Response) => {
     return res.status(500).json({ error: err.message });
   }
 });
+
+
+
 
 
 
