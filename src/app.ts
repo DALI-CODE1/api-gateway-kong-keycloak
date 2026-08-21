@@ -10,8 +10,6 @@ const port: number = 5000;
 
 app.use(express.json());
 
-
-
 const JWT_SECRET = 'my_secret_key_123';
 
 
