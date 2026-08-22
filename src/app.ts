@@ -1,11 +1,11 @@
-import express, { Application, Request, Response } from 'express';
+import express, { Application, NextFunction, Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { User, IUser } from './models/user.js';
 import { calculateAge } from './utils/age.js';
 import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
-import { ApiKey , IApikey } from './models/apiKey.js';
+import { ApiKey} from './models/apiKey.js';
 
 const app: Application = express();
 const port: number = 5000;
@@ -263,6 +263,45 @@ app.post('/api/keys', async (req: Request, res: Response) => {
   } catch (err: any) {
     return res.status(500).json({ error: err.message });
   }
+});
+
+
+declare global {
+  namespace Express {
+    interface Request {
+      apiKeyUser?: any;
+    }
+  }
+}
+
+const authenticateApiKey = async (req: Request, res: Response, next: NextFunction) => {
+  try {
+    const apiKeyHeader = req.headers['x-api-key'] as string;
+
+    if (!apiKeyHeader) {
+      return res.status(401).json({ error: 'Missing x-api-key header' });
+    }
+
+    const apiKeyDoc = await ApiKey.findOne({ key: apiKeyHeader, isActive: true }).populate('user');
+
+    if (!apiKeyDoc) {
+      return res.status(401).json({ error: 'Invalid or inactive API Key' });
+    }
+    
+    req.apiKeyUser = apiKeyDoc.user;
+    next();
+
+  } catch (err: any) {
+    return res.status(500).json({ error: err.message });
+  }
+};
+
+
+app.get('/api/v1/data', authenticateApiKey, (req: Request, res: Response) => {
+  res.status(200).json({
+    message: 'Access granted via valid API Key!',
+    authenticatedUser: req.apiKeyUser
+  });
 });
 
 
