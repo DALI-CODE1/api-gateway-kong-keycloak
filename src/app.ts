@@ -297,12 +297,13 @@ const authenticateApiKey = async (req: Request, res: Response, next: NextFunctio
 };
 
 
-app.get('/api/v1/data', authenticateApiKey, (req: Request, res: Response) => {
+const execute=(req: Request, res: Response) => {
   res.status(200).json({
     message: 'Access granted via valid API Key!',
     authenticatedUser: req.apiKeyUser
-  });
-});
+  })};
+
+app.get('/api/v1/data', authenticateApiKey, execute );
 
 
 
