@@ -17,6 +17,7 @@
     "bcrypt": "^6.0.0",
     "express": "^4.19.2",
     "jsonwebtoken": "^9.0.3",
+    "jwks-rsa": "^4.1.0",
     "mongoose": "^8.3.0"
   },
   "devDependencies": {
