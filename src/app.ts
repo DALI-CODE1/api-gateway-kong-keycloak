@@ -314,7 +314,7 @@ app.get('/api/public', (req, res) => {
 
 // Route 1: Requires 'user' or 'admin' role
 app.get('/api/v1/user-dashboard', checkScope('user'), (req, res) => {
-  res.json({ message: 'Welcome to the Normal User Dashboard!' });
+  res.json({ message: 'Welcome to the User Dashboard!' });
 });
 
 
