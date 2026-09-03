@@ -6,6 +6,7 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { ApiKey} from './models/apiKey.js';
+import { checkScope } from './authMiddleware';
 
 const app: Application = express();
 const port: number = 5000;
@@ -305,6 +306,22 @@ const execute=(req: Request, res: Response) => {
 
 app.get('/api/v1/data', authenticateApiKey, execute );
 
+
+// Public Route
+app.get('/api/public', (req, res) => {
+  res.json({ message: 'Everyone can see this' });
+});
+
+// Route 1: Requires 'user' or 'admin' role
+app.get('/api/v1/user-dashboard', checkScope('user'), (req, res) => {
+  res.json({ message: 'Welcome to the Normal User Dashboard!' });
+});
+
+
+// Route 2: REQUIRES 'admin' ROLE
+app.post('/api/v1/users/create', checkScope('admin'), (req, res) => {
+  res.json({ message: 'Success: Admin created a new user resource!' });
+});
 
 
 app.listen(port, () => {
