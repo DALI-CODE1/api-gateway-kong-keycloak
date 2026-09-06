@@ -6,7 +6,6 @@ import jwt from 'jsonwebtoken';
 import bcrypt from 'bcrypt';
 import crypto from 'crypto';
 import { ApiKey} from './models/apiKey.js';
-import { checkScope } from './authMiddleware';
 
 const app: Application = express();
 const port: number = 5000;
@@ -307,20 +306,44 @@ const execute=(req: Request, res: Response) => {
 app.get('/api/v1/data', authenticateApiKey, execute );
 
 
+
+function getRolesFromToken(authHeader?: string): string[] {
+  if (!authHeader) return [];
+  try {
+    const token = authHeader.split(' ')[1];
+    const payloadBase64 = token.split('.')[1];
+    const decodedJson = Buffer.from(payloadBase64, 'base64').toString('utf-8');
+    const payload = JSON.parse(decodedJson);
+    return payload.realm_access?.roles || [];
+  } catch (error) {
+    return [];
+  }
+}
+
+
+
 // Public Route
 app.get('/api/public', (req, res) => {
   res.json({ message: 'Everyone can see this' });
 });
 
-// Route 1: Requires 'user' or 'admin' role
-app.get('/api/v1/user-dashboard', checkScope('user'), (req, res) => {
-  res.json({ message: 'Welcome to the User Dashboard!' });
+// User Route
+app.get('/api/v1/user-dashboard', (req, res) => {
+  res.json({ message: 'Welcome user! Access granted through Kong Gateway.' });
 });
 
+// Admin Route
+app.post('/api/v1/users/create', (req, res) => {
+  const roles = getRolesFromToken(req.headers.authorization);
 
-// Route 2: REQUIRES 'admin' ROLE
-app.post('/api/v1/users/create', checkScope('admin'), (req, res) => {
-  res.json({ message: 'Success: Admin created a new user resource!' });
+  if (!roles.includes('admin')) {
+    return res.status(403).json({ 
+      error: 'Forbidden', 
+      message: 'Access denied: Requires admin role.' 
+    });
+  }
+
+  res.json({ message: 'Success: Admin created a new resource!' });
 });
 
 

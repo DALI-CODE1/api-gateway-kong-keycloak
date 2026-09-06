@@ -1,0 +1,39 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: express-service
+    url: http://host.docker.internal:5000
+    routes:
+      - name: public-route
+        paths:
+          - /api/public
+        strip_path: false
+
+      - name: profile-route
+        paths:
+          - /api/v1/user-dashboard
+        strip_path: false
+        plugins:
+          - name: jwt
+            config:
+              key_claim_name: iss 
+
+      - name: admin-route
+        paths:
+          - /api/v1/users/create
+        strip_path: false
+        plugins:
+          - name: jwt
+            config:
+              key_claim_name: iss
+
+consumers:
+  - username: keycloak-issuer
+    jwt_secrets:
+      - key: http://localhost:8080/realms/my-realm 
+        algorithm: RS256
+        rsa_public_key: |
+          -----BEGIN PUBLIC KEY-----
+                    MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAqXM6EBx/y99c6Neib7nQq0a6B21y8qqLLUvpitpvQRKFUzQNvm8gCYRH3/JG8I8/wmmno+fDjGGYoOTQLjQ//07zeBhP/QmwltB3XP0m/OOuUm+1uLFiP20/7TEPtZZ4X6lfdsHvhV+Ukb+Hd4g57toL/RVO89i1O0CAqCitgzFsa+lB+2tVYlrZdG5RN1An3C09vjC70LsDZ9NCurMgLtiXdBhuqN4Ue7rxK5ndkyiz4/ExB+IJAo98BGKYyimQd4KYwvIdYt9zlmqZTcfJpJjJlge38rnL87ZxhA9o/vh67XCyCMbwLYHzXvCGno+vrOBjZpnKtGvJrFOX8d5iuQIDAQAB
+          -----END PUBLIC KEY-----
