@@ -18,6 +18,8 @@ services:
           - name: jwt
             config:
               key_claim_name: iss 
+              claims_to_verify:
+              - exp
 
       - name: admin-route
         paths:
@@ -27,6 +29,8 @@ services:
           - name: jwt
             config:
               key_claim_name: iss
+              claims_to_verify:
+              - exp
 
 consumers:
   - username: keycloak-issuer
