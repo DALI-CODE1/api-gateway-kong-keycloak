@@ -329,7 +329,7 @@ app.get('/api/public', (req, res) => {
 
 // User Route
 app.get('/api/v1/user-dashboard', (req, res) => {
-  res.json({ message: 'Welcome user! Access granted through Kong Gateway.' });
+  res.json({ message: 'Welcome user!' });
 });
 
 // Admin Route
